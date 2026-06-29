@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel
 
+from core.config import get_settings
 from core.events import EventType, get_event_bus
 from core.events.types import DomainEvent
 from core.logger import get_logger
@@ -33,19 +34,38 @@ class MemoryIntegration:
         query: str,
         k: int | None = None,
     ) -> list[dict[str, Any]]:
+        limit = k or get_settings().memory_top_k
         memories = await self._store.recall_top_k(
             user_id=user_id,
             query=query,
             agent=agent,
-            k=k,
+            k=limit,
         )
+
+        try:
+            from core.memory.semantic_store import SemanticMemoryStore
+
+            semantic = SemanticMemoryStore()
+            semantic_hits = await semantic.search(
+                user_id=user_id,
+                query=query,
+                agent=agent,
+                k=limit,
+            )
+            seen = {m.get("id") for m in memories}
+            for hit in semantic_hits:
+                if hit.get("id") not in seen:
+                    memories.append(hit)
+        except Exception:
+            pass
+
         logger.info(
             "memory_query",
             agent=agent,
             user_id=user_id,
             count=len(memories),
         )
-        return memories
+        return memories[:limit]
 
     async def persist_after_execution(
         self,
@@ -62,6 +82,19 @@ class MemoryIntegration:
             content=output,
             correlation_id=correlation_id,
         )
+        try:
+            from core.memory.semantic_store import SemanticMemoryStore
+
+            text = output.get("summary") or str(output)[:500]
+            await SemanticMemoryStore().save(
+                memory_id=memory_id,
+                user_id=user_id,
+                agent=agent,
+                text=text,
+                content=output,
+            )
+        except Exception:
+            pass
         await self._event_bus.publish(
             DomainEvent(
                 event_type=EventType.MEMORY_UPDATED,

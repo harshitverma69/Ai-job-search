@@ -114,13 +114,28 @@ All connectors normalize to `JobRecord` in `core/schemas/agent_io.py`.
 | App lifespan MongoDB connect | ✅ `apps/api/main.py` |
 | Qdrant semantic recall | 🔴 Pending |
 
-### Phase 5 — Legacy Integration 🔴 PENDING
+### Phase 5 — Legacy Integration 🟡 STARTED
 
-- Create adapters in `services/*/adapters/legacy.py` that wrap `backend/app/` logic
-- Point frontend `frontend/src/lib/api.ts` at `apps/api` (port 8000)
-- Remove duplicate auth paths
+| Task | Status |
+|------|--------|
+| Frontend API envelope unwrap | ✅ `frontend/src/lib/api.ts` |
+| Job search response mapping | ✅ `mapSearchJobsToDashboard()` |
+| Legacy `/profile` routes | ✅ `apps/api/routers/compat.py` |
+| Legacy `POST /applications` | ✅ apply-service controller |
+| Application analytics | ✅ `GET /applications/analytics` |
+| Profile persistence | ✅ `services/user-service/adapters/profile_store.py` |
+| Application store | ✅ `services/apply-service/adapters/application_store.py` |
+| Playwright auto-apply engine | ✅ `agents/apply-agent/engine/browser.py` |
+| Frontend → enterprise API (port 8000) | ✅ default URL updated |
 
-### Phase 6 — Event System Hardening 🔴 PENDING
+### Phase 4 — Memory Migration 🟡 ADVANCED
+
+| Task | Status |
+|------|--------|
+| `MongoMemoryStore` | ✅ Done |
+| `SemanticMemoryStore` (Qdrant) | ✅ `core/memory/semantic_store.py` |
+| Memory integration semantic recall | ✅ Wired in `MemoryIntegration` |
+| Qdrant startup in API lifespan | ✅ Done |
 
 - Redis Streams event bus (replace in-process)
 - DLQ retry policies

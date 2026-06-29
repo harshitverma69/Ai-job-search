@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { apiFetch, Job } from "@/lib/api";
+import { apiFetch, Job, JobSearchResult, mapSearchJobsToDashboard } from "@/lib/api";
 
 export default function JobsPage() {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -15,7 +15,7 @@ export default function JobsPage() {
   const searchJobs = async () => {
     setLoading(true);
     try {
-      const results = await apiFetch<Job[]>("/jobs/search", {
+      const results = await apiFetch<JobSearchResult>("/jobs/search", {
         method: "POST",
         body: JSON.stringify({
           titles: [title],
@@ -23,7 +23,7 @@ export default function JobsPage() {
           limit: 20,
         }),
       });
-      setJobs(results);
+      setJobs(mapSearchJobsToDashboard(results));
     } catch (err) {
       console.error(err);
     } finally {

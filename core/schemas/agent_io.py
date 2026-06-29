@@ -184,6 +184,13 @@ class CoverLetterOutput(BaseModel):
 class ApplyInput(BaseModel):
     application_id: str
     approve: bool = False
+    apply_url: str = ""
+    job_id: str = ""
+    resume_path: str | None = None
+    cover_letter: str | None = None
+    profile: dict = Field(default_factory=dict)
+
+    model_config = {"extra": "allow"}
 
 
 class ApplyOutput(BaseModel):

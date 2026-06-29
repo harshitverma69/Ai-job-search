@@ -1,14 +1,40 @@
-import { API_URL, DEMO_USER_ID } from "./utils";
+import { type ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
 
-type FetchOptions = RequestInit & { userId?: string };
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+export const DEMO_USER_ID = "00000000-0000-0000-0000-000000000001";
+
+/** Enterprise API wraps payloads as { success, data, meta } */
+export interface ApiEnvelope<T> {
+  success: boolean;
+  data: T;
+  meta?: { timestamp?: string; request_id?: string };
+  error?: { code: string; message: string };
+}
+
+type FetchOptions = RequestInit & { userId?: string; token?: string };
+
+function authHeaders(userId: string, token?: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    "X-User-Id": userId,
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
 
 export async function apiFetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
-  const { userId = DEMO_USER_ID, headers, ...rest } = options;
+  const { userId = DEMO_USER_ID, token, headers, ...rest } = options;
   const response = await fetch(`${API_URL}/api/v1${path}`, {
     ...rest,
     headers: {
-      "Content-Type": "application/json",
-      "X-User-Id": userId,
+      ...authHeaders(userId, token),
       ...headers,
     },
     cache: "no-store",
@@ -19,7 +45,46 @@ export async function apiFetch<T>(path: string, options: FetchOptions = {}): Pro
     throw new Error(error || `API error: ${response.status}`);
   }
 
-  return response.json();
+  const body = (await response.json()) as ApiEnvelope<T> | T;
+
+  if (body && typeof body === "object" && "success" in body && "data" in body) {
+    const envelope = body as ApiEnvelope<T>;
+    if (!envelope.success) {
+      throw new Error(envelope.error?.message || "API request failed");
+    }
+    return envelope.data;
+  }
+
+  return body as T;
+}
+
+/** Map enterprise job search response to dashboard Job[] */
+export interface JobSearchResult {
+  job_ids?: string[];
+  count?: number;
+  jobs?: Array<{
+    title?: string;
+    company?: string;
+    location?: string;
+    description?: string;
+    apply_url?: string;
+    skills?: string[];
+    source?: string;
+    salary?: string;
+  }>;
+}
+
+export function mapSearchJobsToDashboard(result: JobSearchResult): Job[] {
+  const jobs = result.jobs || [];
+  return jobs.map((job, index) => ({
+    id: result.job_ids?.[index] || `${job.source || "job"}:${job.company}:${job.title}:${index}`,
+    title: job.title || "Untitled Role",
+    company: job.company || "Unknown",
+    location: job.location || "",
+    source: job.source || "unknown",
+    apply_url: job.apply_url || "",
+    required_skills: job.skills || [],
+  }));
 }
 
 export interface Application {

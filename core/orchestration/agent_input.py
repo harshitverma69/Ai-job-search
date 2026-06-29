@@ -110,6 +110,11 @@ def _build_apply_input(payload: dict[str, Any], *, user_id: str) -> ApplyInput:
     return ApplyInput(
         application_id=payload.get("application_id") or str(uuid4()),
         approve=bool(payload.get("approve", False)),
+        apply_url=payload.get("apply_url", ""),
+        job_id=payload.get("job_id", ""),
+        resume_path=payload.get("resume_path"),
+        cover_letter=payload.get("cover_letter"),
+        profile=payload.get("profile") or {},
     )
 
 

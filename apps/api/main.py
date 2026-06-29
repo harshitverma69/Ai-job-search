@@ -9,7 +9,7 @@ from apps.api.middleware import (
     RequestIdMiddleware,
     register_exception_handlers,
 )
-from apps.api.routers import agents, events, health
+from apps.api.routers import agents, compat, events, health
 from core.config import get_settings
 from core.events import get_event_bus, reset_event_bus
 from core.logger import configure_logging
@@ -36,7 +36,21 @@ async def lifespan(app: FastAPI):
             await connect_mongodb()
         except Exception:
             pass
+    try:
+        from infrastructure.db.connection.qdrant import connect_qdrant
+        from infrastructure.db.qdrant_collections import setup_qdrant_collections
+
+        connect_qdrant()
+        setup_qdrant_collections()
+    except Exception:
+        pass
     yield
+    try:
+        from infrastructure.db.connection.qdrant import disconnect_qdrant
+
+        disconnect_qdrant()
+    except Exception:
+        pass
     if settings.mongodb_uri:
         try:
             from infrastructure.db.connection.mongodb import disconnect_mongodb
@@ -82,6 +96,7 @@ def create_app() -> FastAPI:
     app.include_router(applications_router, prefix=prefix)
     app.include_router(memory_router, prefix=prefix)
     app.include_router(reflection_router, prefix=prefix)
+    app.include_router(compat.router, prefix=prefix)
     app.include_router(events.router, prefix=prefix)
     app.include_router(agents.router, prefix=prefix)
     return app
