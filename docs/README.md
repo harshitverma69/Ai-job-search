@@ -10,6 +10,7 @@
 | Document | Purpose | When to read |
 |----------|---------|--------------|
 | **[PROJECT_STATUS.md](./PROJECT_STATUS.md)** | **Done vs remaining** — what's built, what's partial, what's left | Status check, sprint planning, stakeholder updates |
+| **[PRODUCTION_DEPENDENCIES.md](./PRODUCTION_DEPENDENCIES.md)** | **External deps checklist** — infra, keys, services needed before prod | Pre-deployment collection, DevOps setup |
 | **[MASTER_PROJECT_PLAN.md](./MASTER_PROJECT_PLAN.md)** | Living master plan — vision, architecture, feature status, sprint log, risks, roadmap | First read for any contributor; update after every sprint |
 | **[BRAIN_LAYER.md](./BRAIN_LAYER.md)** | Memory + Reflection + Self-Improvement Agent — system prompt, memory types, reflection engine, improvement plans | Brain layer design, learning behavior, cross-agent optimization |
 

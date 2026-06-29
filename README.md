@@ -44,6 +44,7 @@ uvicorn apps.api.main:app --reload
 |-----|---------|
 | [docs/README.md](docs/README.md) | **Documentation index — start here** |
 | [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) | **Done vs remaining — status tracker** |
+| [docs/PRODUCTION_DEPENDENCIES.md](docs/PRODUCTION_DEPENDENCIES.md) | **External dependencies for production** |
 | [docs/MASTER_PROJECT_PLAN.md](docs/MASTER_PROJECT_PLAN.md) | Living master plan (vision, status, roadmap) |
 | [docs/BRAIN_LAYER.md](docs/BRAIN_LAYER.md) | Memory + Reflection + Self-Improvement Agent |
 | [docs/AGENT_ARCHITECTURE.md](docs/AGENT_ARCHITECTURE.md) | All agents and orchestration |
