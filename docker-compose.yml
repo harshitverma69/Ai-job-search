@@ -51,7 +51,10 @@ services:
       DATABASE_URL: postgresql+asyncpg://jobagent:jobagent@postgres:5432/ai_career_os
       MONGODB_URI: mongodb://mongodb:27017
       REDIS_URL: redis://redis:6379/0
+      EVENT_BUS_USE_REDIS: "true"
+      EVENT_BUS_REDIS_CONSUME: "true"
       QDRANT_URL: http://qdrant:6333
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook
     depends_on:
       postgres:
         condition: service_healthy
@@ -78,7 +81,7 @@ services:
     ports: ["5678:5678"]
     volumes:
       - n8n_data:/home/node/.n8n
-      - ./infrastructure/n8n/workflows:/home/node/workflows
+      - ./n8n/workflows:/home/node/workflows
     depends_on: [api]
 
   # Legacy stack (optional — full business logic in backend/)

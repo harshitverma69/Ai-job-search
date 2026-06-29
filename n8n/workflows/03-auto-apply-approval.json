@@ -10,9 +10,10 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://backend:8000/api/v1/auto-apply",
+        "url": "http://api:8000/api/v1/auto-apply",
+        "headerParametersJson": "={ \"X-User-Id\": \"00000000-0000-0000-0000-000000000001\", \"Content-Type\": \"application/json\" }",
         "jsonParameters": true,
-        "bodyParametersJson": "={{ JSON.stringify({ application_id: $json.application_id, approve: false }) }}"
+        "bodyParametersJson": "={{ JSON.stringify({ application_id: $json.application_id, job_id: $json.job_id, apply_url: $json.apply_url, approve: false }) }}"
       },
       "name": "Auto Apply (Draft)",
       "type": "n8n-nodes-base.httpRequest",
@@ -21,7 +22,7 @@
     {
       "parameters": {
         "conditions": {
-          "boolean": [{ "value1": "={{ $json.requires_approval }}", "value2": true }]
+          "boolean": [{ "value1": "={{ $json.data?.requires_approval ?? $json.requires_approval }}", "value2": true }]
         }
       },
       "name": "Needs Approval?",
@@ -31,9 +32,10 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://backend:8000/api/v1/auto-apply",
+        "url": "http://api:8000/api/v1/auto-apply",
+        "headerParametersJson": "={ \"X-User-Id\": \"00000000-0000-0000-0000-000000000001\", \"Content-Type\": \"application/json\" }",
         "jsonParameters": true,
-        "bodyParametersJson": "={{ JSON.stringify({ application_id: $json.application_id, approve: true }) }}"
+        "bodyParametersJson": "={{ JSON.stringify({ application_id: $json.data?.application_id || $json.application_id, job_id: $json.data?.job_id || $json.job_id, apply_url: $json.data?.apply_url || $json.apply_url, approve: true }) }}"
       },
       "name": "Submit After Approval",
       "type": "n8n-nodes-base.httpRequest",

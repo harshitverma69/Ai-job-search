@@ -21,7 +21,7 @@ class MemoryStore(ABC):
         content: dict[str, Any],
         correlation_id: str | None = None,
     ) -> str:
-        pass
+        raise NotImplementedError  # pragma: no cover
 
     @abstractmethod
     async def recall_top_k(
@@ -31,15 +31,15 @@ class MemoryStore(ABC):
         agent: str,
         k: int | None = None,
     ) -> list[dict[str, Any]]:
-        pass
+        raise NotImplementedError  # pragma: no cover
 
     @abstractmethod
     async def archive(self, memory_id: str) -> str:
-        pass
+        raise NotImplementedError  # pragma: no cover
 
     @abstractmethod
     async def compress_old_entries(self, user_id: str) -> int:
-        pass
+        raise NotImplementedError  # pragma: no cover
 
 
 class InMemoryMemoryStore(MemoryStore):

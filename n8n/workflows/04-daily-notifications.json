@@ -12,7 +12,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "http://backend:8000/api/v1/applications/analytics",
+        "url": "http://api:8000/api/v1/applications/analytics",
         "headerParametersJson": "={ \"X-User-Id\": \"00000000-0000-0000-0000-000000000001\" }"
       },
       "name": "Fetch Analytics",
@@ -24,7 +24,7 @@
         "fromEmail": "noreply@jobagent.local",
         "toEmail": "demo@jobagent.dev",
         "subject": "Daily Job Agent Summary",
-        "text": "={{ 'Applications: ' + JSON.stringify($json) }}"
+        "text": "={{ 'Applications: ' + JSON.stringify($json.data || $json) }}"
       },
       "name": "Send Email",
       "type": "n8n-nodes-base.emailSend",

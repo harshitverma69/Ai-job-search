@@ -85,6 +85,24 @@ for _parent in ("services",):
         sys.modules[_parent] = pkg
 
 
+@pytest.fixture(autouse=True)
+def _isolate_test_globals(monkeypatch):
+    """Prevent .env MongoDB/Redis settings from polluting unit tests."""
+    from core.config.settings import get_settings
+    from core.events import reset_event_bus
+    from core.memory.store import InMemoryMemoryStore, set_memory_store
+
+    get_settings.cache_clear()
+    monkeypatch.setenv("MONGODB_URI", "")
+    monkeypatch.setenv("EVENT_BUS_USE_REDIS", "false")
+    monkeypatch.setenv("EVENT_BUS_REDIS_CONSUME", "false")
+    set_memory_store(InMemoryMemoryStore())
+    reset_event_bus()
+    yield
+    reset_event_bus()
+    set_memory_store(InMemoryMemoryStore())
+
+
 @pytest.fixture
 def sample_profile():
     from agents.resume_agent.schemas import UserProfileData

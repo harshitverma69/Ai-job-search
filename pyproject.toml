@@ -156,7 +156,7 @@ packages = [
 asyncio_mode = "auto"
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "--cov=core --cov=agents --cov=contracts --cov=apps/api --cov-report=term-missing --cov-fail-under=70"
+addopts = "--cov=core --cov=agents --cov=contracts --cov=apps/api --cov-report=term-missing --cov-fail-under=100"
 
 [tool.ruff]
 line-length = 100

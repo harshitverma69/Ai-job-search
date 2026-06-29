@@ -10,9 +10,10 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://backend:8000/api/v1/resume/generate",
+        "url": "http://api:8000/api/v1/resume/generate",
+        "headerParametersJson": "={ \"X-User-Id\": \"00000000-0000-0000-0000-000000000001\", \"Content-Type\": \"application/json\" }",
         "jsonParameters": true,
-        "bodyParametersJson": "={{ JSON.stringify({ job_id: $json.job_id, format: 'both' }) }}"
+        "bodyParametersJson": "={{ JSON.stringify({ job_id: $json.job_id }) }}"
       },
       "name": "Generate Resume",
       "type": "n8n-nodes-base.httpRequest",
@@ -21,7 +22,8 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://backend:8000/api/v1/cover-letter/generate",
+        "url": "http://api:8000/api/v1/cover-letter/generate",
+        "headerParametersJson": "={ \"X-User-Id\": \"00000000-0000-0000-0000-000000000001\", \"Content-Type\": \"application/json\" }",
         "jsonParameters": true,
         "bodyParametersJson": "={{ JSON.stringify({ job_id: $json.job_id }) }}"
       },
@@ -32,10 +34,12 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://backend:8000/api/v1/resume/ats-analyze",
-        "queryParametersJson": "={{ JSON.stringify({ job_id: $json.job_id }) }}"
+        "url": "http://api:8000/api/v1/ats/improve",
+        "headerParametersJson": "={ \"X-User-Id\": \"00000000-0000-0000-0000-000000000001\", \"Content-Type\": \"application/json\" }",
+        "jsonParameters": true,
+        "bodyParametersJson": "={{ JSON.stringify({ resume_id: $json.data?.resume_id || $json.job_id, job_id: $json.job_id }) }}"
       },
-      "name": "ATS Optimize",
+      "name": "ATS Improve",
       "type": "n8n-nodes-base.httpRequest",
       "position": [650, 300]
     }
@@ -49,6 +53,6 @@
         ]
       ]
     },
-    "Generate Resume": { "main": [[{ "node": "ATS Optimize", "type": "main", "index": 0 }]] }
+    "Generate Resume": { "main": [[{ "node": "ATS Improve", "type": "main", "index": 0 }]] }
   }
 }

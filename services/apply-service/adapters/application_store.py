@@ -10,10 +10,10 @@ _applications: dict[str, list[dict[str, Any]]] = {}
 
 
 class ApplicationStore:
-    def list_for_user(self, user_id: str) -> list[dict[str, Any]]:
+    async def list_for_user(self, user_id: str) -> list[dict[str, Any]]:
         return list(_applications.get(user_id, []))
 
-    def create(self, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    async def create(self, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         app_id = str(uuid4())
         record = {
             "id": app_id,
@@ -33,8 +33,21 @@ class ApplicationStore:
         _applications.setdefault(user_id, []).append(record)
         return record
 
-    def analytics(self, user_id: str) -> dict[str, Any]:
-        apps = self.list_for_user(user_id)
+    async def get(self, user_id: str, application_id: str) -> dict[str, Any] | None:
+        for app in _applications.get(user_id, []):
+            if app.get("id") == application_id or app.get("application_id") == application_id:
+                return app
+        return None
+
+    async def update_status(self, user_id: str, application_id: str, status: str) -> dict[str, Any] | None:
+        for app in _applications.get(user_id, []):
+            if app.get("id") == application_id or app.get("application_id") == application_id:
+                app["status"] = status
+                return app
+        return None
+
+    async def analytics(self, user_id: str) -> dict[str, Any]:
+        apps = await self.list_for_user(user_id)
         by_status: dict[str, int] = {}
         for app in apps:
             status = app.get("status", "saved")
@@ -52,16 +65,3 @@ class ApplicationStore:
             "applications_this_week": this_week,
             "avg_match_score": avg_match,
         }
-
-    def get(self, user_id: str, application_id: str) -> dict[str, Any] | None:
-        for app in self.list_for_user(user_id):
-            if app.get("id") == application_id or app.get("application_id") == application_id:
-                return app
-        return None
-
-    def update_status(self, user_id: str, application_id: str, status: str) -> dict[str, Any] | None:
-        for app in _applications.get(user_id, []):
-            if app.get("id") == application_id or app.get("application_id") == application_id:
-                app["status"] = status
-                return app
-        return None

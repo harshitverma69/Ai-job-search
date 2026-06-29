@@ -14,7 +14,8 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://backend:8000/api/v1/jobs/search",
+        "url": "http://api:8000/api/v1/jobs/search",
+        "headerParametersJson": "={ \"X-User-Id\": \"00000000-0000-0000-0000-000000000001\", \"Content-Type\": \"application/json\" }",
         "jsonParameters": true,
         "options": {},
         "bodyParametersJson": "={ \"titles\": [\"Software Engineer\"], \"locations\": [\"Remote\"], \"limit\": 50 }"
@@ -26,7 +27,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "http://backend:8000/api/v1/notifications",
+        "url": "http://api:8000/api/v1/notifications",
         "headerParametersJson": "={ \"X-User-Id\": \"00000000-0000-0000-0000-000000000001\" }"
       },
       "name": "Notify User",

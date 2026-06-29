@@ -13,13 +13,16 @@ class RateLimiter:
         self._lock = asyncio.Lock()
 
     async def acquire(self, key: str) -> None:
-        async with self._lock:
-            now = time.monotonic()
-            bucket = self._calls[key]
-            while bucket and now - bucket[0] > self._window:
-                bucket.popleft()
-            if len(bucket) >= self._max_calls:
-                sleep_for = self._window - (now - bucket[0])
-                await asyncio.sleep(max(sleep_for, 0.01))
-                return await self.acquire(key)
-            bucket.append(now)
+        while True:
+            sleep_for = 0.0
+            async with self._lock:
+                now = time.monotonic()
+                bucket = self._calls[key]
+                while bucket and now - bucket[0] > self._window:
+                    bucket.popleft()
+                if len(bucket) >= self._max_calls:
+                    sleep_for = self._window - (now - bucket[0])
+                else:
+                    bucket.append(now)
+                    return
+            await asyncio.sleep(max(sleep_for, 0.01))

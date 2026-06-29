@@ -12,28 +12,30 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://backend:8000/api/v1/agents/resume/improve",
+        "url": "http://api:8000/api/v1/resume/optimize",
         "headerParametersJson": "={ \"X-User-Id\": \"00000000-0000-0000-0000-000000000001\", \"Content-Type\": \"application/json\" }",
-        "bodyParametersJson": "={{ JSON.stringify({ job_id: $json.job_id }) }}"
+        "jsonParameters": true,
+        "bodyParametersJson": "={{ JSON.stringify({ resume_id: $json.job_id, job_id: $json.job_id }) }}"
       },
-      "name": "Improve Resume Loop",
+      "name": "Optimize Resume",
       "type": "n8n-nodes-base.httpRequest",
       "position": [450, 300]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "http://backend:8000/api/v1/agents/cover-letter/optimize",
-        "headerParametersJson": "={ \"X-User-Id\": \"00000000-0000-0000-0000-000000000001\" }",
+        "url": "http://api:8000/api/v1/cover-letter/generate",
+        "headerParametersJson": "={ \"X-User-Id\": \"00000000-0000-0000-0000-000000000001\", \"Content-Type\": \"application/json\" }",
+        "jsonParameters": true,
         "bodyParametersJson": "={{ JSON.stringify({ job_id: $json.job_id }) }}"
       },
-      "name": "Optimize Cover Letter",
+      "name": "Generate Cover Letter",
       "type": "n8n-nodes-base.httpRequest",
       "position": [650, 300]
     }
   ],
   "connections": {
-    "Schedule": { "main": [[{ "node": "Improve Resume Loop", "type": "main", "index": 0 }]] },
-    "Improve Resume Loop": { "main": [[{ "node": "Optimize Cover Letter", "type": "main", "index": 0 }]] }
+    "Schedule": { "main": [[{ "node": "Optimize Resume", "type": "main", "index": 0 }]] },
+    "Optimize Resume": { "main": [[{ "node": "Generate Cover Letter", "type": "main", "index": 0 }]] }
   }
 }

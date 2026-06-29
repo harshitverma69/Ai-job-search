@@ -1,8 +1,8 @@
 """Indeed job connector — uses publisher API when INDEED_PUBLISHER is configured."""
 
-import os
-
 import httpx
+
+from core.config import get_settings
 
 from agents.job_search_agent.connectors.base import BaseJobConnector
 from agents.job_search_agent.schemas import RawJob, SearchQuery
@@ -15,7 +15,7 @@ class IndeedConnector(BaseJobConnector):
     async def search_jobs(self, query: SearchQuery) -> list[RawJob]:
         keyword = sanitize_text(" ".join(query.keywords))
         location = sanitize_text(query.location)
-        publisher = os.getenv("INDEED_PUBLISHER", "").strip()
+        publisher = get_settings().indeed_publisher.strip()
         if not keyword or not publisher:
             return []
 

@@ -1,4 +1,4 @@
-"""In-process async event bus with retry, DLQ, and idempotency."""
+"""In-process async event bus with retry, DLQ, idempotency, and optional Redis fan-out."""
 
 from __future__ import annotations
 
@@ -6,12 +6,16 @@ import asyncio
 from collections import defaultdict, deque
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
+from typing import TYPE_CHECKING
 
 from core.config import get_settings
 from core.events.dlq import DeadLetterEntry, DeadLetterQueue
 from core.events.types import DomainEvent, EventType
 from core.logger import get_logger
 from core.utils.idempotency import idempotency_key
+
+if TYPE_CHECKING:
+    from core.events.redis_bridge import RedisEventBridge
 
 logger = get_logger(__name__)
 
@@ -74,10 +78,6 @@ class EventBus:
         idempotency_key_override: str | None = None,
         skip_idempotency: bool = False,
     ) -> bool:
-        """
-        Publish event to all subscribers.
-        Returns False if skipped due to idempotency, True otherwise.
-        """
         key = idempotency_key_override or self._build_idempotency_key(event)
         if not skip_idempotency and key in self._processed_keys:
             logger.info(
@@ -189,19 +189,54 @@ class EventBus:
         self.clear_idempotency_cache()
 
 
+class HybridEventBus(EventBus):
+    """In-process bus with Redis fan-out when enabled."""
+
+    def __init__(
+        self,
+        redis_bridge: RedisEventBridge | None = None,
+        **kwargs,
+    ) -> None:
+        super().__init__(**kwargs)
+        self._redis_bridge = redis_bridge
+
+    async def publish(
+        self,
+        event: DomainEvent,
+        *,
+        idempotency_key_override: str | None = None,
+        skip_idempotency: bool = False,
+    ) -> bool:
+        result = await super().publish(
+            event,
+            idempotency_key_override=idempotency_key_override,
+            skip_idempotency=skip_idempotency,
+        )
+        if result and self._redis_bridge is not None:
+            await self._redis_bridge.publish(event)
+        return result
+
+
 _bus: EventBus | None = None
 
 
 def get_event_bus() -> EventBus:
     global _bus
     if _bus is None:
-        _bus = EventBus()
+        settings = get_settings()
+        if settings.event_bus_use_redis and settings.redis_url:
+            try:
+                from core.events.redis_bridge import RedisEventBridge
+
+                _bus = HybridEventBus(redis_bridge=RedisEventBridge())
+            except Exception:
+                logger.warning("redis_event_bus_fallback", reason="using in-process bus")
+                _bus = EventBus()
+        else:
+            _bus = EventBus()
     return _bus
 
 
 def reset_event_bus() -> None:
     global _bus
-    if _bus is None:
-        _bus = EventBus()
-    else:
-        _bus.reset()
+    _bus = None

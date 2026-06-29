@@ -28,6 +28,11 @@ class Settings(BaseSettings):
 
     # Redis (event bus + cache)
     redis_url: str = "redis://localhost:6379/0"
+    event_bus_use_redis: bool = False
+    event_bus_redis_consume: bool = False
+
+    # n8n + connectors
+    indeed_publisher: str = ""
 
     # Memory optimization
     memory_top_k: int = 5

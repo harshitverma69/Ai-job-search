@@ -171,7 +171,7 @@ class BaseAgent(ABC, Generic[InputT, OutputT]):
             correlation_id=context.correlation_id,
             metadata={"trace_id": context.trace_id, "agent": self.name, "source": self.name},
         )
-        await self._event_bus.publish(event)
+        await get_event_bus().publish(event)
         if self._execution_log:
             self._execution_log.events_emitted.append(event.event_id)
 

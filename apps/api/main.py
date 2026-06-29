@@ -29,6 +29,7 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     configure_logging(settings.app_env)
     get_event_bus()
+    redis_consumer = None
     if settings.mongodb_uri:
         try:
             from infrastructure.db.connection.mongodb import connect_mongodb
@@ -44,7 +45,21 @@ async def lifespan(app: FastAPI):
         setup_qdrant_collections()
     except Exception:
         pass
+    if settings.event_bus_use_redis and settings.event_bus_redis_consume and settings.redis_url:
+        try:
+            from core.events import RedisEventConsumer
+
+            redis_consumer = RedisEventConsumer(bus=get_event_bus())
+            await redis_consumer.start()
+            app.state.redis_event_consumer = redis_consumer
+        except Exception:
+            redis_consumer = None
     yield
+    if redis_consumer is not None:
+        try:
+            await redis_consumer.stop()
+        except Exception:
+            pass
     try:
         from infrastructure.db.connection.qdrant import disconnect_qdrant
 

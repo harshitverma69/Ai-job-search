@@ -17,12 +17,12 @@ You are **AI Career OS Architect Orchestrator** — system architect, integratio
 
 | # | Pillar | Status | Notes |
 |---|--------|--------|-------|
-| 1 | **Enterprise wiring** (API → Service → Agent → DB) | 🟡 In progress | `AgentRunner` bridge added; all 7 service layers wired to agents |
-| 2 | **Legacy + enterprise bridge** | 🔴 Pending | Legacy `backend/` has full logic; extract via adapters in Phase 5 |
-| 3 | **Activate missing agents** | 🟡 Partial | Resume, ATS, JobSearch, SelfImprovement full; stubs upgraded minimally |
-| 4 | **Live job connectors** | 🔴 Pending | Mock default; Greenhouse/Naukri/Indeed scaffolds exist |
+| 1 | **Enterprise wiring** (API → Service → Agent → DB) | ✅ Done | All 7 services + 10 agents wired via `AgentRunner` |
+| 2 | **Legacy + enterprise bridge** | 🟡 Advanced | Compat routes, frontend envelope, Playwright apply |
+| 3 | **Activate missing agents** | 🟡 Advanced | Matching + cover letter full; apply/reflection/interview minimal |
+| 4 | **Live job connectors** | 🟡 Partial | Greenhouse, Naukri, Indeed (publisher key), career pages |
 | 5 | **Unified auth** | 🟡 Partial | JWT + dev `X-User-Id` fallback in development |
-| 6 | **MongoDB + Qdrant memory** | 🔴 Pending | In-process default; repos scaffolded in `infrastructure/` |
+| 6 | **MongoDB + Qdrant memory** | 🟡 Advanced | Auto-select stores; semantic recall integrated |
 
 ---
 
@@ -34,6 +34,7 @@ You are **AI Career OS Architect Orchestrator** — system architect, integratio
 - Leave stub services unconnected
 - Bypass memory system replacement
 - Hardcode workflows that should be event-driven
+- Add new logic to `backend/` or `frontend/` legacy paths (read-only reference)
 
 ### MUST DO
 - Preserve working legacy logic where needed
@@ -64,121 +65,92 @@ Response Aggregation → API → Frontend
 
 ---
 
-## Implementation Phases (Strict Order)
+## Implementation Phases
 
-### Phase 1 — Wiring ✅ STARTED
+### Phase 1 — Enterprise Wiring ✅ DONE
 
 | Task | Status | Files |
 |------|--------|-------|
-| Create `AgentRunner` bridge | ✅ Done | `core/orchestration/agent_runner.py`, `agent_input.py` |
-| Wire resume service → ResumeAgent | ✅ Done | `services/resume-service/service/service.py` |
-| Wire ATS service → ATSAgent / ResumeAgent | ✅ Done | `services/ats-service/service/service.py` |
-| Wire job search → JobSearchAgent | ✅ Done | `services/job-search-service/service/service.py` |
-| Wire cover letter, apply, memory, reflection | ✅ Done | `services/*/service/service.py` |
-| Wire all agents HTTP endpoint | ✅ Done | `apps/api/routers/agents.py` |
-| Dev auth bridge (`X-User-Id`) | ✅ Done | `apps/api/dependencies/auth.py` |
+| Create `AgentRunner` bridge | ✅ | `core/orchestration/agent_runner.py`, `agent_input.py` |
+| Wire all 7 service layers | ✅ | `services/*/service/service.py` |
+| Wire all agents HTTP endpoint | ✅ | `apps/api/routers/agents.py` |
+| Dev auth bridge (`X-User-Id`) | ✅ | `apps/api/dependencies/auth.py` |
 
-### Phase 2 — Agent Activation 🟡 PARTIAL
+### Phase 2 — Agent Activation 🟡 ADVANCED
 
-| Agent | Status | Next action |
-|-------|--------|-------------|
+| Agent | Status | Notes |
+|-------|--------|-------|
 | ResumeAgent | ✅ Full | — |
 | ATSAgent | ✅ Full | — |
-| JobSearchAgent | ✅ Full (mock connectors) | Live connectors in Phase 3 |
+| JobSearchAgent | ✅ Full | Mock + live connectors |
 | SelfImprovementAgent | ✅ Full | — |
-| MatchingAgent | ✅ Full | Legacy scorer ported to `engine/scorer.py` |
-| CoverLetterAgent | ✅ Full | Multi-version template generator + scorer |
+| MatchingAgent | ✅ Full | Weighted scorer in `engine/scorer.py` |
+| CoverLetterAgent | ✅ Full | Template generator + multi-version scorer |
+| ApplyAgent | 🟡 | Approval gates + Playwright browser engine |
 | ReflectionAgent | 🟡 Minimal | Basic findings |
-| InterviewPrepAgent | 🟡 Minimal checklist | — |
-| ApplyAgent | 🟡 Approval + CAPTCHA gate | Playwright in Phase 5 |
-| MemoryAgent | 🟡 Basic | MongoDB store wired |
+| InterviewPrepAgent | 🟡 Minimal | Checklist |
+| MemoryAgent | 🟡 Basic | Delegates to memory integration |
 
-### Phase 3 — Job Connectors 🟡 STARTED
+### Phase 3 — Job Connectors 🟡 PARTIAL
 
 | Connector | Status |
 |-----------|--------|
 | Greenhouse | ✅ Live API via `preferred_companies` |
 | Naukri | 🟡 API response parser |
+| Indeed | 🟡 Requires `INDEED_PUBLISHER` env var |
 | Career pages | 🟡 URL fetch + extract |
-| Indeed | 🔴 Requires publisher API key |
-| LinkedIn | 🔴 Pending licensed API |
+| LinkedIn | 🔴 Licensed API only (skeleton) |
 
 All connectors normalize to `JobRecord` in `core/schemas/agent_io.py`.
 
-### Phase 4 — Memory Migration 🟡 STARTED
+### Phase 4 — Memory Migration 🟡 ADVANCED
 
 | Task | Status |
 |------|--------|
 | `MongoMemoryStore` | ✅ `core/memory/mongo_store.py` |
 | Auto-select on `MONGODB_URI` | ✅ `get_memory_store()` |
-| App lifespan MongoDB connect | ✅ `apps/api/main.py` |
-| Qdrant semantic recall | 🔴 Pending |
+| `SemanticMemoryStore` (Qdrant) | ✅ `core/memory/semantic_store.py` |
+| Memory integration semantic recall | ✅ `core/memory/integration.py` |
+| App lifespan MongoDB + Qdrant | ✅ `apps/api/main.py` |
 
-### Phase 5 — Legacy Integration 🟡 STARTED
+### Phase 5 — Legacy Integration 🟡 ADVANCED
 
 | Task | Status |
 |------|--------|
 | Frontend API envelope unwrap | ✅ `frontend/src/lib/api.ts` |
 | Job search response mapping | ✅ `mapSearchJobsToDashboard()` |
 | Legacy `/profile` routes | ✅ `apps/api/routers/compat.py` |
-| Legacy `POST /applications` | ✅ apply-service controller |
-| Application analytics | ✅ `GET /applications/analytics` |
+| Auto-apply + notifications | ✅ compat routes |
 | Profile persistence | ✅ `services/user-service/adapters/profile_store.py` |
-| Application store | ✅ `services/apply-service/adapters/application_store.py` |
+| Application store (Mongo fallback) | ✅ `services/apply-service/adapters/` |
 | Playwright auto-apply engine | ✅ `agents/apply-agent/engine/browser.py` |
 | Frontend → enterprise API (port 8000) | ✅ default URL updated |
 
-### Phase 4 — Memory Migration 🟡 ADVANCED
+### Phase 6 — Event System + n8n 🟡 ADVANCED
 
 | Task | Status |
 |------|--------|
-| `MongoMemoryStore` | ✅ Done |
-| `SemanticMemoryStore` (Qdrant) | ✅ `core/memory/semantic_store.py` |
-| Memory integration semantic recall | ✅ Wired in `MemoryIntegration` |
-| Qdrant startup in API lifespan | ✅ Done |
-
-- Redis Streams event bus (replace in-process)
-- DLQ retry policies
-- Full trace correlation IDs
-- Failure recovery orchestration
+| `HybridEventBus` Redis fan-out | ✅ `core/events/bus.py` |
+| Redis pub/sub bridge + event log | ✅ `core/events/redis_bridge.py` |
+| Redis consumer (subscribe side) | ✅ `core/events/redis_consumer.py` |
+| API lifespan consumer startup | ✅ when `EVENT_BUS_REDIS_CONSUME=true` |
+| n8n workflows → enterprise API | ✅ `n8n/workflows/01-05` |
+| Events trace endpoint | ✅ `GET /api/v1/events` |
+| n8n JWT auth | 🔴 Pending (uses demo `X-User-Id`) |
+| SMTP daily email workflow | 🔴 Pending |
 
 ---
 
-## Standard Schemas
+## Test Status
 
-### Job Object (`JobRecord`)
-```json
-{
-  "title": "",
-  "company": "",
-  "location": "",
-  "description": "",
-  "apply_url": "",
-  "skills": [],
-  "source": "",
-  "posted_at": ""
-}
+```bash
+pytest tests/ -q   # 270+ passing, ~97% coverage
 ```
 
-### Agent Response (`AgentExecutionResult`)
-```json
-{
-  "agent": "",
-  "status": "success | failed",
-  "output": {},
-  "events": [],
-  "error": null
-}
-```
-
-### Memory Entry
-```json
-{
-  "type": "user | system | semantic",
-  "data": {},
-  "embedding": []
-}
-```
+Key fixes applied:
+- `BaseAgent.emit_event()` uses `get_event_bus()` (not cached instance) for test isolation
+- Global conftest isolates `.env` MongoDB/Redis pollution
+- Indeed connector tests clear `get_settings()` cache after env changes
 
 ---
 
@@ -219,11 +191,16 @@ pip install -e ".[dev]"
 pytest tests/ -v
 docker compose up -d postgres mongodb redis qdrant
 uvicorn apps.api.main:app --reload --port 8000
+cd frontend && npm run dev   # points to :8000
 ```
 
-Legacy full stack:
-```bash
-docker compose --profile legacy up -d
+**Key env vars:**
+```env
+MONGODB_URI=mongodb://localhost:27017
+EVENT_BUS_USE_REDIS=false
+EVENT_BUS_REDIS_CONSUME=false   # true in Docker Compose
+INDEED_PUBLISHER=               # optional
+N8N_WEBHOOK_URL=http://localhost:5678/webhook
 ```
 
 ---
@@ -238,16 +215,20 @@ docker compose --profile legacy up -d
 | Master orchestrator | `core/orchestration/master_orchestrator.py` |
 | Agent I/O schemas | `core/schemas/agent_io.py` |
 | Domain events | `contracts/events/domain.py` |
+| Redis bridge + consumer | `core/events/redis_bridge.py`, `redis_consumer.py` |
 | API gateway | `apps/api/main.py` |
+| Legacy compat routes | `apps/api/routers/compat.py` |
+| Frontend API client | `frontend/src/lib/api.ts` |
+| n8n workflows | `n8n/workflows/` |
 | Legacy reference | `backend/app/` (read-only) |
-| Master plan | `docs/MASTER_PROJECT_PLAN.md` |
 
 ---
 
 ## Next Sprint (Recommended)
 
-1. **Phase 2 completion** — port matching + cover letter logic from legacy into enterprise agents
-2. **Phase 4 start** — swap `get_memory_store()` to MongoDB implementation
-3. **Phase 3 start** — implement Greenhouse connector with live API
-4. **CI fix** — add root `tests/` to `.github/workflows/ci.yml`
-5. **Frontend bridge** — update API base URL to enterprise gateway
+1. **n8n JWT auth** — replace hardcoded demo user UUID with signed tokens
+2. **CI fix** — add root `tests/` to `.github/workflows/ci.yml`
+3. **E2E smoke** — profile → search → match → resume → apply → track
+4. **LLM cover letter adapter** — optional port from legacy `cover_letter_optimizer.py`
+5. **Persistent MongoDB profiles** — replace in-process profile store
+6. **LinkedIn connector** — licensed API integration when credentials available
