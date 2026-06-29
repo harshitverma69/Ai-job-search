@@ -1,0 +1,167 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-career-os"
+version = "0.1.0"
+description = "AI Career OS — autonomous self-improving career agent platform"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30.0",
+    "motor>=3.6.0",
+    "pymongo>=4.10.0",
+    "qdrant-client>=1.12.0",
+    "structlog>=24.4.0",
+    "redis>=5.2.0",
+    "httpx>=0.28.0",
+    "email-validator>=2.2.0",
+    "python-jose[cryptography]>=3.3.0",
+    "python-docx>=1.1.0",
+    "fpdf2>=2.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "mongomock-motor>=0.0.35",
+]
+
+[tool.setuptools]
+packages = [
+    "core",
+    "core.base",
+    "core.base_agent",
+    "core.config",
+    "core.events",
+    "core.exceptions",
+    "core.execution",
+    "core.logger",
+    "core.memory",
+    "core.orchestration",
+    "core.schemas",
+    "core.utils",
+    "contracts",
+    "contracts.api",
+    "contracts.events",
+    "contracts.agents",
+    "agents",
+    "agents.base_agent",
+    "agents.job_search_agent",
+    "agents.resume_agent",
+    "agents.ats_agent",
+    "agents.cover_letter_agent",
+    "agents.apply_agent",
+    "agents.memory_agent",
+    "agents.reflection_agent",
+    "agents.self_improvement_agent",
+    "agents.matching_agent",
+    "services.job_search_service",
+    "services.job_search_service.controller",
+    "services.job_search_service.service",
+    "services.job_search_service.repository",
+    "services.job_search_service.db",
+    "services.resume_service",
+    "services.resume_service.controller",
+    "services.resume_service.service",
+    "services.resume_service.repository",
+    "services.resume_service.db",
+    "services.ats_service",
+    "services.ats_service.controller",
+    "services.ats_service.service",
+    "services.ats_service.repository",
+    "services.ats_service.db",
+    "services.cover_letter_service",
+    "services.cover_letter_service.controller",
+    "services.cover_letter_service.service",
+    "services.cover_letter_service.repository",
+    "services.cover_letter_service.db",
+    "services.apply_service",
+    "services.apply_service.controller",
+    "services.apply_service.service",
+    "services.apply_service.repository",
+    "services.apply_service.db",
+    "services.auth_service",
+    "services.auth_service.controller",
+    "services.auth_service.service",
+    "services.auth_service.repository",
+    "services.user_service",
+    "services.user_service.controller",
+    "services.user_service.service",
+    "services.user_service.repository",
+    "services.memory_service",
+    "services.memory_service.controller",
+    "services.memory_service.service",
+    "services.memory_service.repository",
+    "services.reflection_service",
+    "services.reflection_service.controller",
+    "services.reflection_service.service",
+    "services.reflection_service.repository",
+    "apps.api",
+    "apps.api.routers",
+    "apps.api.middleware",
+    "apps.api.dependencies",
+    "infrastructure",
+    "infrastructure.db",
+    "infrastructure.db.connection",
+    "infrastructure.db.schemas",
+    "infrastructure.db.repositories",
+    "infrastructure.db.migrations",
+    "infrastructure.db.scripts",
+]
+
+[tool.setuptools.package-dir]
+"agents.base_agent" = "agents/base-agent"
+"agents.job_search_agent" = "agents/job-search-agent"
+"agents.resume_agent" = "agents/resume-agent"
+"agents.ats_agent" = "agents/ats-agent"
+"agents.cover_letter_agent" = "agents/cover-letter-agent"
+"agents.apply_agent" = "agents/apply-agent"
+"agents.memory_agent" = "agents/memory-agent"
+"agents.reflection_agent" = "agents/reflection-agent"
+"agents.self_improvement_agent" = "agents/self-improvement-agent"
+"agents.matching_agent" = "agents/matching-agent"
+"services.job_search_service" = "services/job-search-service"
+"services.resume_service" = "services/resume-service"
+"services.ats_service" = "services/ats-service"
+"services.cover_letter_service" = "services/cover-letter-service"
+"services.apply_service" = "services/apply-service"
+"services.auth_service" = "services/auth-service"
+"services.auth_service.controller" = "services/auth-service/controller"
+"services.auth_service.service" = "services/auth-service/service"
+"services.auth_service.repository" = "services/auth-service/repository"
+"services.user_service" = "services/user-service"
+"services.user_service.controller" = "services/user-service/controller"
+"services.user_service.service" = "services/user-service/service"
+"services.user_service.repository" = "services/user-service/repository"
+"services.memory_service" = "services/memory-service"
+"services.memory_service.controller" = "services/memory-service/controller"
+"services.memory_service.service" = "services/memory-service/service"
+"services.memory_service.repository" = "services/memory-service/repository"
+"services.reflection_service" = "services/reflection-service"
+"services.reflection_service.controller" = "services/reflection-service/controller"
+"services.reflection_service.service" = "services/reflection-service/service"
+"services.reflection_service.repository" = "services/reflection-service/repository"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--cov=core --cov=agents --cov=contracts --cov=apps/api --cov-report=term-missing --cov-fail-under=70"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true

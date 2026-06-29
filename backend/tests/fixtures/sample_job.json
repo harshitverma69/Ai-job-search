@@ -1,0 +1,16 @@
+{
+  "external_id": "linkedin-senior-se-001",
+  "source": "linkedin",
+  "title": "Senior Software Engineer",
+  "company": "TechCorp",
+  "location": "Remote",
+  "work_mode": "remote",
+  "employment_type": "full_time",
+  "salary_min": 150000,
+  "salary_max": 200000,
+  "description": "We need a Senior Software Engineer proficient in Python, FastAPI, PostgreSQL, and React.",
+  "required_skills": ["Python", "FastAPI", "PostgreSQL"],
+  "nice_to_have_skills": ["React", "Docker", "Kubernetes"],
+  "seniority": "senior",
+  "apply_url": "https://example.com/apply/001"
+}

@@ -1,0 +1,28 @@
+{
+  "desired_titles": ["Software Engineer", "Backend Developer"],
+  "skills": ["Python", "FastAPI", "PostgreSQL", "React", "Docker"],
+  "years_experience": 6,
+  "preferred_locations": ["Remote", "San Francisco"],
+  "work_mode": "remote",
+  "salary_min": 140000,
+  "salary_max": 200000,
+  "master_resume": {
+    "name": "Demo User",
+    "summary": "Senior software engineer with 6+ years building scalable systems.",
+    "experience": [
+      {
+        "title": "Senior Software Engineer",
+        "company": "Acme Corp",
+        "duration": "2021 - Present",
+        "description": "Led microservices migration using FastAPI and PostgreSQL."
+      }
+    ]
+  },
+  "projects": [
+    {
+      "name": "AI Job Agent",
+      "tech": ["FastAPI", "Next.js", "Playwright"],
+      "description": "Automated job application platform"
+    }
+  ]
+}

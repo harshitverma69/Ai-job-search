@@ -1,0 +1,1 @@
+"""memory-service — service module."""

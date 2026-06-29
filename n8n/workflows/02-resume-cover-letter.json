@@ -1,0 +1,54 @@
+{
+  "name": "resume-and-cover-letter-generation",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "generate-application-materials" },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/resume/generate",
+        "jsonParameters": true,
+        "bodyParametersJson": "={{ JSON.stringify({ job_id: $json.job_id, format: 'both' }) }}"
+      },
+      "name": "Generate Resume",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [450, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/cover-letter/generate",
+        "jsonParameters": true,
+        "bodyParametersJson": "={{ JSON.stringify({ job_id: $json.job_id }) }}"
+      },
+      "name": "Generate Cover Letter",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [450, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/resume/ats-analyze",
+        "queryParametersJson": "={{ JSON.stringify({ job_id: $json.job_id }) }}"
+      },
+      "name": "ATS Optimize",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [650, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          { "node": "Generate Resume", "type": "main", "index": 0 },
+          { "node": "Generate Cover Letter", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Generate Resume": { "main": [[{ "node": "ATS Optimize", "type": "main", "index": 0 }]] }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "auto-apply-with-approval",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "auto-apply" },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/auto-apply",
+        "jsonParameters": true,
+        "bodyParametersJson": "={{ JSON.stringify({ application_id: $json.application_id, approve: false }) }}"
+      },
+      "name": "Auto Apply (Draft)",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [{ "value1": "={{ $json.requires_approval }}", "value2": true }]
+        }
+      },
+      "name": "Needs Approval?",
+      "type": "n8n-nodes-base.if",
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/auto-apply",
+        "jsonParameters": true,
+        "bodyParametersJson": "={{ JSON.stringify({ application_id: $json.application_id, approve: true }) }}"
+      },
+      "name": "Submit After Approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [850, 200]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Auto Apply (Draft)", "type": "main", "index": 0 }]] },
+    "Auto Apply (Draft)": { "main": [[{ "node": "Needs Approval?", "type": "main", "index": 0 }]] },
+    "Needs Approval?": { "main": [[{ "node": "Submit After Approval", "type": "main", "index": 0 }], []] }
+  }
+}

@@ -1,0 +1,53 @@
+"""Enumerations for MongoDB document schemas."""
+
+from enum import StrEnum
+
+
+class ApplicationStatus(StrEnum):
+    SAVED = "SAVED"
+    APPLIED = "APPLIED"
+    REJECTED = "REJECTED"
+    INTERVIEW = "INTERVIEW"
+    OFFER = "OFFER"
+
+
+class JobType(StrEnum):
+    FULL_TIME = "FULL_TIME"
+    PART_TIME = "PART_TIME"
+    CONTRACT = "CONTRACT"
+
+
+class ResumeType(StrEnum):
+    MASTER = "MASTER"
+    JOB_SPECIFIC = "JOB_SPECIFIC"
+
+
+class CoverLetterTone(StrEnum):
+    FORMAL = "FORMAL"
+    CASUAL = "CASUAL"
+    SEMI_FORMAL = "SEMI_FORMAL"
+
+
+class ReflectionEntityType(StrEnum):
+    RESUME = "RESUME"
+    COVER_LETTER = "COVER_LETTER"
+    APPLICATION = "APPLICATION"
+
+
+class MemoryEntryType(StrEnum):
+    JOB = "JOB"
+    RESUME = "RESUME"
+    FEEDBACK = "FEEDBACK"
+    INTERVIEW = "INTERVIEW"
+    USER_PREFERENCE = "USER_PREFERENCE"
+
+
+class SystemEventType(StrEnum):
+    JOB_SCRAPED = "JOB_SCRAPED"
+    EMBEDDING_GENERATED = "EMBEDDING_GENERATED"
+    MATCH_COMPLETED = "MATCH_COMPLETED"
+    RESUME_GENERATED = "RESUME_GENERATED"
+    ATS_SCORED = "ATS_SCORED"
+    REFLECTION_STORED = "REFLECTION_STORED"
+    APPLICATION_CREATED = "APPLICATION_CREATED"
+    MEMORY_UPDATED = "MEMORY_UPDATED"
