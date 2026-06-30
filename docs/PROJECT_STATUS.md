@@ -1,261 +1,315 @@
-# Project Status — Done vs Remaining
+# AI Career OS — Project Status & External Requirements
 
-> **Single status tracker** for AI Career OS (Ai-job-search).  
+> **Single source of truth** for what is built, what is left, and what you must provision outside the repo.  
 > **Last updated:** 2026-06-30  
-> **Related:** [MASTER_PROJECT_PLAN.md](./MASTER_PROJECT_PLAN.md) · [PRODUCTION_CHECKLIST.md](./PRODUCTION_CHECKLIST.md) · [ARCHITECT_ORCHESTRATOR.md](./ARCHITECT_ORCHESTRATOR.md)
+> **Repository:** [github.com/harshitverma69/Ai-job-search](https://github.com/harshitverma69/Ai-job-search)  
+> **Related:** [MASTER_PROJECT_PLAN.md](./MASTER_PROJECT_PLAN.md) · [PRODUCTION_DEPENDENCIES.md](./PRODUCTION_DEPENDENCIES.md) · [PRODUCTION_CHECKLIST.md](./PRODUCTION_CHECKLIST.md)
 
-**Legend:** ✅ Done · 🟡 Partial (works but incomplete) · ❌ Not started / pending
+**Legend:** ✅ Done · 🟡 Partial · ❌ Not started / blocked
 
 ---
 
-## Summary at a glance
+## Quick summary
 
-| Category | Done | Partial | Remaining |
-|----------|------|---------|-----------|
-| Core product features | 14 | 7 | 4 |
-| Agent system | 5 full | 5 minimal | 0 |
-| Infrastructure | 6 | 2 | 3 |
-| Frontend | 4 | 4 | 2 |
-| Testing & quality | 2 | 2 | 3 |
-| Production readiness | 2 | 1 | 20+ checklist items |
-
-**Overall:** Strong backend + agent foundation is built. MVP blockers are auth, live job data, frontend wiring, test coverage, and production hardening.
+| Area | Status |
+|------|--------|
+| Monorepo + enterprise scaffold | ✅ Complete |
+| Legacy backend (`backend/`) business logic | ✅ Full implementation |
+| Enterprise agents + services | 🟡 Wired; some agents still minimal vs legacy |
+| Legacy frontend (`frontend/`) | ✅ Dashboard UI builds and runs |
+| Enterprise frontend (`apps/web/`) | 🟡 Scaffold only |
+| Tests | ✅ **338 passing**, 1 skipped, **100% coverage** (core/agents/contracts/apps.api) |
+| Docker + CI | ✅ Compose stack + GitHub Actions |
+| GitHub | ✅ Pushed to `origin/main` |
+| Production launch | ❌ Blocked on auth, live job data, prod infra keys, deployment hardening |
 
 ---
 
 ## ✅ DONE — Completed work
 
-### Foundation & architecture
+### Repository & architecture
 
-| Item | Details |
-|------|---------|
-| Monorepo structure | `backend/`, `frontend/`, `agents/`, `services/`, `core/`, `infrastructure/`, `n8n/`, `docs/` |
-| Docker Compose stack | Postgres, Redis, Qdrant, MongoDB, n8n — one-command start |
-| CI/CD pipeline | GitHub Actions — lint, mypy, pytest, frontend build, Bandit |
-| Documentation | Master plan, brain layer, agent architecture, API, deployment, ER diagram, doc index |
-| Enterprise scaffold | `apps/api/`, `services/*`, `agents/*`, `core/`, contract-first layout |
+| Item | Location / notes |
+|------|------------------|
+| Enterprise monorepo structure | `apps/`, `services/`, `agents/`, `core/`, `contracts/`, `infrastructure/`, `tests/`, `docs/` |
+| Contract-first layer | `contracts/api`, `contracts/events`, `contracts/agents` |
+| Engineering standards doc | `docs/architecture/ENGINEERING_STANDARDS.md` |
+| Layered services (controller → service → repository → db) | 5 core + auth/user/memory/reflection services |
+| BaseAgent framework | `agents/base-agent/` — validation, events, memory hooks, reflection |
+| API gateway | `apps/api/` — health, events, agents, service routes, middleware |
+| Docker Compose | Postgres, MongoDB, Redis, Qdrant, n8n, api, web (legacy profile optional) |
+| CI/CD | GitHub Actions — lint, mypy, pytest, frontend build, Bandit |
+| Documentation index | Master plan, brain layer, agent architecture, API, deployment, ER diagram |
 
-### Backend (legacy `backend/` — full logic)
+### Legacy backend (`backend/`) — full product logic
 
-| Item | Details |
-|------|---------|
-| Domain models | Users, profiles, jobs, applications, outreach, interview prep |
-| Repository pattern | Clean architecture, dependency injection, structured logging |
-| Resume builder | Tailored generation, PDF/DOCX export, improvement loop |
-| ATS engine | Scoring, keyword analysis, loop to target score (95+) |
-| Cover letter optimizer | Multi-version generation + quality scoring |
-| Job matching | Explainable weighted scores |
-| Skill gap analysis | API + learning roadmap |
-| Interview prep | API endpoint with checklist generation |
-| Recruiter outreach | Cold email, LinkedIn, follow-up, thank-you templates |
-| Job pattern learning | Trending skills/keywords from job descriptions |
-| Company knowledge base | Per-company hiring intelligence |
-| Recruiter feedback learner | Learn from positive/rejection/interview outcomes |
-| Quality evaluation pipeline | Resume + cover letter quality gates |
-| Playwright auto-apply skeleton | Approval gates, CAPTCHA detection (no bypass) |
+| Feature | Status |
+|---------|--------|
+| User profiles, jobs, applications, outreach | ✅ |
+| Resume builder + PDF/DOCX export | ✅ |
+| ATS engine + improvement loop (target score 95) | ✅ |
+| Cover letter optimizer (multi-version scoring) | ✅ |
+| Job matching + skill gap analysis | ✅ |
+| Interview prep, recruiter outreach templates | ✅ |
+| Recruiter feedback learner + company knowledge base | ✅ |
+| Optimized memory (MongoDB + disk + Qdrant, lazy top-k) | ✅ |
+| Playwright auto-apply skeleton (approval gate, CAPTCHA detect) | ✅ |
+| n8n workflows (5 exported) | ✅ |
 
-### Agent system (enterprise `agents/`)
+### Enterprise agents (`agents/`)
 
-| Agent | Status | Notes |
-|-------|--------|-------|
-| **Self-Improvement (Brain Layer)** | ✅ Full | Structured memory, reflection, cross-agent improvement — [BRAIN_LAYER.md](./BRAIN_LAYER.md) |
-| **Resume Agent** | ✅ Full | Generate, iterate, export |
-| **ATS Agent** | ✅ Full | Score, keyword gaps, suggestions |
-| **Job Search Agent** | ✅ Full | Pipeline with mock connectors |
-| **Memory Agent** | ✅ Basic | Recall/store scaffold |
-| **Reflection Agent** | ✅ Basic | Post-task reflection scaffold |
+| Agent | Status |
+|-------|--------|
+| Self-Improvement (Brain Layer) | ✅ Full — memory, reflection, improvement planner |
+| Resume Agent | ✅ Full — generate, iterate, export |
+| ATS Agent | ✅ Full — score, keywords, suggestions |
+| Job Search Agent | ✅ Full — pipeline, 10 connectors (mock by default) |
+| Cover Letter Agent | 🟡 Engine present; thinner than legacy optimizer |
+| Apply Agent | 🟡 Browser engine + approval gate |
+| Matching Agent | 🟡 Basic scoring |
+| Memory / Reflection Agents | 🟡 Scaffold + wiring |
+| Interview Prep Agent | 🟡 Minimal checklist |
 
-### Memory & learning
+### Enterprise services (`services/`)
 
-| Item | Details |
-|------|---------|
-| Memory optimization design | MongoDB + disk + Qdrant, lazy top-k, no full history in RAM |
-| OptimizedMemoryService (legacy) | Disk archive, reflection compression, eviction |
-| Brain layer memory types | user_profile, skill, behavior, workflow, failure |
-| Improvement loop | Generate → ATS → rewrite → reflect → repeat |
-| Reflection reports | Structured findings, disk persistence |
+| Service | Status |
+|---------|--------|
+| job-search-service | ✅ HTTP + service + repository layers |
+| resume-service | ✅ |
+| ats-service | ✅ |
+| cover-letter-service | ✅ |
+| apply-service | ✅ + Mongo application store adapter |
+| auth-service | 🟡 Register/login scaffold |
+| user-service | 🟡 Profile scaffold |
+| memory-service | 🟡 |
+| reflection-service | 🟡 |
 
-### Automation
+### Frontend
 
-| Item | Details |
-|------|---------|
-| n8n workflows (5) | Scheduled job search, resume/cover letter, auto-apply approval, notifications, continuous improvement |
-| Event-driven orchestration | WorkflowEngine, ReflectionLoop, brain observer |
-
-### Frontend (legacy `frontend/`)
-
-| Item | Details |
-|------|---------|
-| Landing page | Marketing / entry |
-| Dashboard layout | Sidebar navigation |
-| Job search page | UI wired to API |
-| Applications kanban | Tracker UI |
-| Profile & settings | Configuration pages |
-| TypeScript + Tailwind build | Builds successfully |
-
-### Testing
-
-| Item | Details |
-|------|---------|
-| Unit tests | **104 passing**, 1 skipped |
-| Test modules | Agents, orchestration, memory, resume, ATS, job search, self-improvement |
-| Coverage guard script | `scripts/coverage_guard.py` |
-| Seed script | `scripts/seed.py` for demo data |
-
-### Enterprise wiring (Phase 1)
-
-| Item | Details |
-|------|---------|
-| AgentRunner bridge | `core/orchestration/agent_runner.py` |
-| Service → Agent wiring | Resume, ATS, job search, cover letter, apply, memory, reflection |
-| Agents HTTP router | `apps/api/routers/agents.py` |
-| Dev auth bridge | `X-User-Id` header fallback |
-
----
-
-## 🟡 PARTIAL — Started but not complete
-
-### Product features
-
-| Feature | What's done | What's remaining |
-|---------|-------------|------------------|
-| **Authentication** | Dev `X-User-Id` headers; Clerk env vars defined | Wire Clerk JWT validation; remove dev-only auth |
-| **Dashboard** | Pages + layout exist | Surface all agent APIs (improve resume, cover letter, interview prep) |
-| **Job search** | API + UI + 10 connector scaffolds | **Live API data** — all connectors return mock by default |
-| **Auto apply** | Playwright skeleton, approval gate, CAPTCHA detect | Real per-platform form fill (Greenhouse, Lever, Ashby) |
-| **Application tracker** | Kanban UI + API | Reminders, notes UI polish |
-| **Analytics dashboard** | Basic count cards | Charts, trends, success rates (Recharts) |
-| **Notifications** | API + n8n email workflow | In-app / push notification UI |
-| **Testing framework** | 104 tests, ~45% coverage | Target 80%+ coverage; integration tests against Docker stack |
-
-### Agent activation (enterprise)
-
-| Agent | What's done | What's remaining |
-|-------|-------------|------------------|
-| **Matching Agent** | Minimal scoring | Port full `JobMatchingService` from legacy |
-| **Cover Letter Agent** | Minimal stub | Port `CoverLetterOptimizer` from legacy |
-| **Reflection Agent** | Basic stub | Port full reflection engine from legacy |
-| **Interview Prep Agent** | Minimal checklist | Port interview prep from legacy |
-| **Apply Agent** | Approval gate stub | Wire Playwright from legacy `auto_apply.py` |
-| **Memory Agent** | In-process store | MongoDB + Qdrant production store |
-
-### Infrastructure migration
-
-| Item | What's done | What's remaining |
-|-------|-------------|------------------|
-| **Enterprise memory** | InMemoryMemoryStore + brain StructuredMemoryStore | MongoDB + Qdrant repos in `infrastructure/` |
-| **Legacy bridge** | Both stacks coexist | Adapters wrapping `backend/app/` → enterprise services |
-| **Event bus** | In-process EventBus | Redis Streams, DLQ, retry policies |
-
-### Frontend gaps
-
-| Page | Status |
+| Item | Status |
 |------|--------|
-| Skills page | Placeholder only |
-| Interview prep page | Placeholder — use API directly today |
-| Agent action buttons | Not all wired to backend agent endpoints |
+| Legacy Next.js dashboard (`frontend/`) | ✅ Landing, jobs, applications kanban, profile, settings |
+| Enterprise web (`apps/web/`) | 🟡 Scaffold only |
+
+### Testing & quality
+
+| Item | Status |
+|------|--------|
+| Unit + integration + contract tests | ✅ 338 passing |
+| Coverage (core, agents, contracts, apps.api) | ✅ 100% |
+| Coverage guard script | ✅ `scripts/coverage_guard.py` |
+| Redis event consumer tests | ✅ |
+
+### Orchestration
+
+| Item | Status |
+|------|--------|
+| AgentRunner + MasterOrchestrator | ✅ |
+| Workflow engine + reflection loop | ✅ |
+| Brain observer hook | ✅ |
+| Service → agent wiring | ✅ |
 
 ---
 
-## ❌ REMAINING — Not started or blocked
+## 🟡 PARTIAL — Started but incomplete
 
-### P0 — MVP launch blockers
-
-| # | Task | Priority | Blocker for |
-|---|------|----------|-------------|
-| 1 | Wire **Clerk authentication** | P0 | Production launch |
-| 2 | Connect **≥2 live job connectors** (Greenhouse + one more) | P0 | Real job search |
-| 3 | Surface **agent APIs in frontend** | P0 | User-facing value |
-| 4 | Achieve **80%+ test coverage** + Docker integration tests | P0 | Quality gate |
-| 5 | **Push repo to GitHub** | P0 | Collaboration / CI |
-| 6 | **End-to-end smoke test** (profile → search → match → resume → apply → track) | P0 | MVP validation |
-
-### P1 — Post-MVP (high priority)
-
-| # | Task |
-|---|------|
-| 1 | Rate limiting middleware |
-| 2 | Real Playwright auto-apply per platform |
-| 3 | Analytics charts on dashboard |
-| 4 | In-app notifications UI |
-| 5 | Alembic migrations (replace auto-create tables) |
-| 6 | Resume generation benchmarking + timeout config |
-| 7 | Frontend E2E tests (Playwright) |
-| 8 | Wire `brain_observer` into n8n + auto-apply flows |
-
-### P2 — Medium priority
-
-| # | Task |
-|---|------|
-| 1 | Supabase resume file storage |
-| 2 | Email provider (SendGrid/SES) for n8n |
-| 3 | LinkedIn OAuth for outreach |
-| 4 | Mobile-responsive dashboard polish |
-| 5 | Admin panel for job pattern insights |
-| 6 | Webhook API for external integrations |
-| 7 | Brain layer HTTP API endpoint |
-
-### P3 — Enterprise / scale
-
-| # | Task |
-|---|------|
-| 1 | Multi-tenant organization support |
-| 2 | Role-based access control (RBAC) |
-| 3 | Celery/Redis task queue for async jobs |
-| 4 | Kubernetes manifests |
-| 5 | SOC2 audit log export |
-| 6 | White-label / B2B API tier |
-
-### Production checklist (all ❌ until launch)
-
-| Area | Remaining items |
-|------|-----------------|
-| **Security** | Rotate secrets, Clerk, HTTPS, vault, rate limits, audit review |
-| **Infrastructure** | DB backups, Redis persistence, Qdrant backup, image scanning, health checks, auto-scaling |
-| **AI & automation** | API usage limits, Langfuse, isolated Playwright workers, CAPTCHA runbook |
-| **Job platforms** | Live API keys, ToS review, replace mock connectors |
-| **n8n** | Import workflows, SMTP, production webhooks, error alerts |
-| **Monitoring** | Log aggregation, uptime, DB pool metrics, AI cost tracking |
-| **Testing** | Staging integration tests, E2E critical flows, load test apply queue |
-| **Compliance** | Privacy policy, GDPR retention, user consent, encryption at rest |
+| Area | Done | Remaining |
+|------|------|-----------|
+| **Authentication** | JWT register/login scaffold, dev `X-User-Id` fallback | Clerk production auth, frontend login |
+| **Job connectors** | 10 connector scaffolds (Greenhouse, Lever, Indeed, etc.) | Live API keys + real data (mock/default today) |
+| **Auto-apply** | Playwright engine, approval gate | Per-platform form fill (Greenhouse, Lever, Ashby) |
+| **Memory (enterprise)** | In-memory + legacy Mongo/Qdrant path | Full enterprise Mongo/Qdrant repos as default |
+| **Event bus** | In-process + optional Redis publish/consume | Production Redis Streams / multi-instance |
+| **Frontend ↔ agents** | Legacy pages exist | Wire all agent actions in UI |
+| **Analytics** | Basic counts | Charts, trends (Recharts) |
+| **Legacy → enterprise migration** | Both stacks coexist | Retire `backend/` after parity |
 
 ---
 
-## By layer — completion snapshot
+## ❌ REMAINING — Not done / production blockers
 
-```
-Layer                    Done                          Remaining
-─────────────────────────────────────────────────────────────────
-Frontend                 Layout, pages, build          Agent UI, charts, E2E
-Backend (legacy)         Full business logic           Migrate to enterprise
-API (apps/api)           Agent router, dev auth        Clerk, rate limits
-Agents                   5 full, 5 basic               Port legacy logic to stubs
-Brain layer              Full                          HTTP endpoint, n8n wiring
-Memory                   Design + legacy impl          MongoDB/Qdrant production
-Job connectors           10 mock scaffolds             Live APIs
-Browser automation       Skeleton                      Per-platform apply
-n8n                      5 workflows exported          Production SMTP + webhooks
-Testing                  104 unit tests                80% coverage, E2E
-Deployment               Docker + CI                   Production checklist
-Docs                     Complete index + specs        Update after each sprint
-```
+### P0 — MVP launch
+
+| # | Task |
+|---|------|
+| 1 | **Clerk auth** — replace dev headers end-to-end |
+| 2 | **≥2 live job connectors** (e.g. Greenhouse + Indeed Publisher) |
+| 3 | **Surface agent APIs in frontend** (improve resume, cover letter, apply) |
+| 4 | **End-to-end smoke test** — profile → search → resume → apply → track |
+| 5 | **Production deployment** — TLS, secrets vault, managed DBs |
+| 6 | **Migrate `apps/web`** or fully standardize on `frontend/` |
+
+### P1 — Post-MVP
+
+| # | Task |
+|---|------|
+| 1 | Alembic migrations enforced on deploy |
+| 2 | Background workers (Celery/RQ) for long jobs |
+| 3 | Real Playwright workers in production |
+| 4 | Analytics dashboard charts |
+| 5 | Frontend E2E (Playwright) |
+| 6 | n8n production SMTP + webhook URLs |
+| 7 | Wire brain observer into all n8n flows |
+
+### P2 — Scale / enterprise
+
+Multi-tenant RBAC, Kubernetes, SOC2 audit export, white-label API, admin panel.
+
+### Production checklist
+
+See [PRODUCTION_CHECKLIST.md](./PRODUCTION_CHECKLIST.md) — security, backups, monitoring, compliance (all unchecked until launch).
 
 ---
 
-## Known issues (open)
+## External infrastructure required
 
-| # | Issue | Severity |
-|---|-------|----------|
-| 1 | Job connectors return **mock data only** | High |
-| 2 | **Clerk auth not integrated** | High |
-| 3 | **Test coverage ~45%** (target 80%+) | Medium |
-| 4 | Qdrant optional — semantic recall degrades if down | Low |
-| 5 | MongoDB fallback when `MONGODB_URI` unset | Low |
-| 6 | Auto-apply dry-run unless `approve: true` | Medium |
-| 7 | Skills / interview prep UI are placeholders | Low |
-| 8 | Repo may not be pushed to GitHub | High |
-| 9 | Python 3.14 local venv dependency issues | Low |
-| 10 | Duplicate final resume write in improvement loop | Low |
+Everything below must exist **outside the repo** (local Docker is fine for dev; managed services for prod).
+
+### Core infrastructure (required)
+
+| Component | Purpose | Dev (Docker) | Production |
+|-----------|---------|--------------|------------|
+| **PostgreSQL 16+** | Users, jobs, applications, profiles | ✅ `docker compose` | Managed cluster + backups + PgBouncer |
+| **MongoDB 7+** | Memory metadata, brain indexes, reflection summaries | ✅ `docker compose` | **MongoDB Atlas** or replica set (required — without it, memory is lost on restart) |
+| **Qdrant 1.12+** | Embeddings, semantic job/memory search | ✅ `docker compose` | Qdrant Cloud or persistent self-hosted + backup |
+| **Redis 7+** | Cache, event bus (optional), future queues | ✅ `docker compose` | HA instance if used for events/queues |
+| **Persistent disk** | Resume PDFs, reflection archives | `./storage` mount | EBS volume or object storage |
+| **n8n** | Scheduled search, notifications, improvement loops | ✅ `docker compose` | n8n Cloud or self-hosted + volume |
+| **Reverse proxy + TLS** | HTTPS | ❌ | Nginx / Caddy / cloud LB |
+| **Playwright runtime** | Browser auto-apply | Local install | Dedicated worker container |
+
+### Optional / recommended at scale
+
+| Component | Purpose |
+|-----------|---------|
+| Object storage (S3 / Supabase / GCS) | Resume & cover letter artifacts |
+| Message queue (Redis Streams / Kafka / RabbitMQ) | Multi-instance event delivery |
+| Background workers (Celery / RQ / Arq) | Long-running search, apply, embed jobs |
+| Elasticsearch / OpenSearch | Full-text job search at scale |
+| Browserless / Playwright grid | Scaled headless browsers |
+| Proxy provider (Bright Data, etc.) | Scraping safety (not integrated) |
+
+---
+
+## Environment variables & API keys
+
+Copy `.env.example` → `.env` and fill in values. **Never commit `.env`.**
+
+### App & security (required for production)
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `APP_SECRET_KEY` | ✅ Prod | FastAPI signing — **rotate from default `change-me`** |
+| `APP_ENV` | Optional | `development` \| `staging` \| `production` |
+| `CORS_ORIGINS` | ✅ Prod | Comma-separated frontend URLs |
+| `CLERK_SECRET_KEY` | ✅ Prod | Backend JWT validation |
+| `CLERK_PUBLISHABLE_KEY` | ✅ Prod | Frontend auth widget (`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`) |
+| `RATE_LIMIT_PER_MINUTE` | Optional | Default `60` |
+
+### Databases & cache
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `DATABASE_URL` | ✅ | PostgreSQL async URL (`postgresql+asyncpg://...`) |
+| `DATABASE_SYNC_URL` | Migrations | Sync URL for Alembic |
+| `MONGODB_URI` | ✅ Prod | e.g. `mongodb+srv://user:pass@cluster/` or `mongodb://localhost:27017` |
+| `MONGODB_DATABASE` | Optional | Default `ai_career_os_memory` / `jobagent_memory` |
+| `REDIS_URL` | Optional | Default `redis://localhost:6379/0` |
+| `QDRANT_URL` | ✅ Prod | Default `http://localhost:6333` |
+| `QDRANT_COLLECTION` | Optional | Job embeddings collection |
+| `QDRANT_EMBEDDINGS_COLLECTION` | Optional | Memory embeddings (`memory_embeddings`) |
+| `QDRANT_API_KEY` | Cloud only | Qdrant Cloud authentication |
+| `QDRANT_VECTOR_SIZE` | Optional | Default `1536` (must match embedding model) |
+
+### AI providers (required for real LLM output)
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `OPENAI_API_KEY` | One of | OpenAI LLM + embeddings |
+| `OPENAI_MODEL` | Optional | e.g. `gpt-4o-mini` |
+| `GEMINI_API_KEY` | One of | Google Gemini alternate |
+| `GEMINI_MODEL` | Optional | e.g. `gemini-2.0-flash` |
+| `AI_DEFAULT_PROVIDER` | Optional | `openai` or `gemini` |
+
+> Without an LLM key, resume/cover letter generation falls back to mock/heuristic output.
+
+### Memory & agent tuning
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `MEMORY_TOP_K` | `5` | Lazy memory recall limit |
+| `MAX_ACTIVE_CONTEXT_CHARS` | `8000` | Max chars in active context |
+| `MEMORY_ARCHIVE_DIR` | `storage/archives` | Disk archive path |
+| `REFLECTION_COMPRESS_AFTER_COUNT` | `10` | Compress old reflections |
+| `RESUME_ARCHIVE_KEEP_IN_MONGO` | `2` | Hot resume versions in Mongo |
+| `ATS_TARGET_SCORE` | `95` | Improvement loop target |
+| `MAX_IMPROVEMENT_ITERATIONS` | `5` | Max resume rewrite loops |
+| `COVER_LETTER_VERSIONS` | `3` | Versions to generate |
+| `MIN_COVERAGE_PERCENT` | `100` | Keyword coverage gate |
+
+### Event bus & integrations
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `EVENT_BUS_USE_REDIS` | `false` | Publish events to Redis |
+| `EVENT_BUS_REDIS_CONSUME` | `false` | Consume events from Redis |
+| `N8N_WEBHOOK_URL` | `http://localhost:5678/webhook` | n8n trigger URL |
+| `INDEED_PUBLISHER` | empty | **Indeed Publisher ID** — empty = no Indeed jobs |
+
+### Observability (optional)
+
+| Variable | Description |
+|----------|-------------|
+| `LANGFUSE_PUBLIC_KEY` | LLM tracing |
+| `LANGFUSE_SECRET_KEY` | LLM tracing |
+| `LANGFUSE_HOST` | Default `https://cloud.langfuse.com` |
+
+### Frontend
+
+| Variable | Description |
+|----------|-------------|
+| `NEXT_PUBLIC_API_URL` | API base URL (e.g. `http://localhost:8000`) |
+
+### Job platform keys (optional — enable live data)
+
+| Variable / config | Platform | Notes |
+|-------------------|----------|-------|
+| `INDEED_PUBLISHER` | Indeed | Official ads API |
+| Greenhouse board slug | Greenhouse | Public API — no key, needs company slug |
+| Lever / Ashby company slug | Lever, Ashby | Public board APIs |
+| LinkedIn OAuth / token | LinkedIn Jobs | Not fully wired — skeleton returns empty |
+| Naukri | Naukri | Public endpoint — **ToS / rate-limit risk** |
+
+### Email & storage (not wired — needed for prod n8n)
+
+| Variable | Purpose |
+|----------|---------|
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | n8n email notifications |
+| `SENDGRID_API_KEY` or AWS SES | Transactional email (recommended) |
+| `SUPABASE_URL`, `SUPABASE_KEY` | Planned resume file storage |
+
+### n8n admin (production)
+
+| Variable | Purpose |
+|----------|---------|
+| `N8N_ENCRYPTION_KEY` | Encrypt stored credentials |
+| `N8N_BASIC_AUTH_USER` / `N8N_BASIC_AUTH_PASSWORD` | Protect n8n UI |
+
+---
+
+## What breaks without external deps
+
+| Missing | Consequence |
+|---------|-------------|
+| `OPENAI_API_KEY` / `GEMINI_API_KEY` | Mock AI text, no real resume/cover letter |
+| `MONGODB_URI` | Memory lost on every API restart |
+| `QDRANT_URL` (down) | Semantic recall degrades; keyword paths still work |
+| `INDEED_PUBLISHER` + live connectors | Job feed is mock/empty |
+| Playwright in worker | Auto-apply stays dry-run |
+| Clerk keys | No secure multi-user auth in production |
+| TLS + reverse proxy | Insecure webhooks and cookies |
+| Persistent volume / S3 | PDFs/archives lost on container recycle |
+| n8n SMTP | No email notifications from workflows |
 
 ---
 
@@ -263,39 +317,37 @@ Docs                     Complete index + specs        Update after each sprint
 
 | Metric | Target | Current |
 |--------|--------|---------|
-| ATS score (final resume) | ≥ 95 | Loop configured; depends on profile/job fit |
-| Resume generation time | < 60s | Not benchmarked |
-| Test coverage | 80%+ (100% aspirational) | **~45%** (104 tests passing) |
-| Critical security issues | 0 | Bandit in CI; Clerk not wired |
-| Modular architecture | Repository + agents | ✅ Done |
-| Docker deployment | One command | ✅ Done |
-| CI/CD on every PR | Yes | ✅ Done |
-| Production readiness | Checklist complete | ❌ Partial |
+| Unit/integration tests | All passing | ✅ **338 passed**, 1 skipped |
+| Coverage (core/agents/contracts/apps.api) | 80%+ | ✅ **100%** |
+| ATS final score | ≥ 95 | Loop configured; depends on profile/job |
+| Docker one-command start | Yes | ✅ `docker compose up -d` |
+| CI on every PR | Yes | ✅ GitHub Actions |
+| Live job connectors | ≥ 2 | ❌ Mock by default |
+| Production auth | Clerk | ❌ Dev headers / JWT scaffold |
+| Production checklist | Complete | ❌ See PRODUCTION_CHECKLIST.md |
 
 ---
 
-## Recommended next steps (in order)
+## Recommended next steps
 
-1. **Push to GitHub** — unblock collaboration and remote CI
-2. **Clerk auth** — replace dev headers
-3. **Greenhouse live connector** — first real job data source
-4. **Frontend agent buttons** — improve resume, optimize cover letter from UI
-5. **Integration tests** — Docker stack, raise coverage to 80%
-6. **E2E smoke test** — full user journey
-7. **Wire brain layer** — call `observe_and_learn()` after apply/search workflows
-8. **Production checklist** — work through [PRODUCTION_CHECKLIST.md](./PRODUCTION_CHECKLIST.md)
+1. Provision **MongoDB Atlas** + set `MONGODB_URI`
+2. Add **OpenAI or Gemini** API key
+3. Wire **Clerk** on frontend + backend
+4. Enable **Greenhouse** + **Indeed** live connectors
+5. Run **E2E smoke test** on staging
+6. Complete **PRODUCTION_CHECKLIST.md**
+7. Deploy with **TLS**, secrets vault, and managed Postgres
 
 ---
 
 ## How to update this document
 
-After every sprint:
+After each sprint:
 
-1. Move completed items from **Partial** → **Done**
-2. Move finished P0/P1 tasks from **Remaining** → **Done**
-3. Add new gaps discovered during development
-4. Refresh **Success metrics → Current** column
-5. Update **Last updated** date at the top
-6. Mirror major changes in [MASTER_PROJECT_PLAN.md](./MASTER_PROJECT_PLAN.md)
+1. Move completed items from Partial → Done
+2. Refresh test count and coverage numbers (`pytest tests/ -q`)
+3. Check off external infra as provisioned
+4. Update **Last updated** date
+5. Mirror major changes in [MASTER_PROJECT_PLAN.md](./MASTER_PROJECT_PLAN.md)
 
-**Do not duplicate** detailed architecture here — link to specialist docs instead.
+For the full external-deps deep dive (data flows, legal risks, JSON export), see [PRODUCTION_DEPENDENCIES.md](./PRODUCTION_DEPENDENCIES.md).
